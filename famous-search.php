@@ -221,8 +221,8 @@ class FamousSearchPlugin
             return;
             //return '<p>No famous searches yet.</p>';
         }
-        $output = '<div style="display:flex;flex-direction:column">';
-        $output .= '<strong>Popular Search</strong>';
+        $output = '<div style="display:flex;flex-direction:row;align-items:center;">';
+        $output .= '<strong>Popular Search: </strong>';
         $output .= '<ul class="' . esc_attr($atts['css_class']) . '">';
         $output .= '<style>
 
@@ -232,11 +232,13 @@ class FamousSearchPlugin
             gap: 10px;
             list-style: none;
             margin:0;
+            margin-left:10px;
         }
+
         ul.famous-searches li {
             padding: 6px 10px;
             cursor:pointer;
-            background-color: #13513F;
+            background-color: #f1f2f3!important;
             font-family: "DM Sans", Sans-serif;
             font-size: 14px;
             font-weight: 500;
@@ -245,7 +247,7 @@ class FamousSearchPlugin
 
         .famous-searches li a
         {
-            color: #fff;
+            color: #6a6e74!important;
         }
         </style>';
         foreach ($searches as $search) {
