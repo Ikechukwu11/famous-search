@@ -1,0 +1,213 @@
+/* Popular Searches Admin Styles */
+.famous-searches {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.famous-searches li {
+  margin: 5px 0;
+  padding: 5px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.famous-searches li:last-child {
+  border-bottom: none;
+}
+
+.famous-searches .search-count {
+  font-size: 0.8em;
+  color: #666;
+  font-style: italic;
+}
+
+.widefat .column-search_count,
+.widefat .column-last_searched {
+  width: 15%;
+}
+
+/* Modal Styles */
+.famous-searches-modal {
+  display: none;
+  position: fixed;
+  z-index: 10000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.famous-searches-modal-content {
+  background-color: #fff;
+  margin: 5% auto;
+  padding: 0;
+  border-radius: 6px;
+  width: 80%;
+  max-width: 800px;
+  max-height: 80vh;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.famous-searches-modal-header {
+  background: #13513f;
+  color: white;
+  padding: 20px;
+  display: flex;
+  justify-content: between;
+  align-items: center;
+}
+
+.famous-searches-modal-header h2 {
+  margin: 0;
+  color: white;
+  flex: 1;
+}
+
+.famous-searches-close {
+  color: #fff;
+  float: right;
+  font-size: 28px;
+  font-weight: bold;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.famous-searches-close:hover {
+  color: #ccc;
+}
+
+.famous-searches-modal-body {
+  padding: 20px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.famous-searches-modal-footer {
+  padding: 15px 20px;
+  background: #f9f9f9;
+  border-top: 1px solid #ddd;
+  text-align: right;
+}
+
+/* Tabs */
+.famous-searches-tabs {
+  display: flex;
+  border-bottom: 2px solid #13513f;
+  margin-bottom: 20px;
+}
+
+.famous-searches-tablink {
+  background: #f1f1f1;
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+  margin-right: 5px;
+  border-radius: 4px 4px 0 0;
+  font-weight: 500;
+}
+
+.famous-searches-tablink.active {
+  background: #13513f;
+  color: white;
+}
+
+.famous-searches-tablink:hover {
+  background: #ddd;
+}
+
+.famous-searches-tablink.active:hover {
+  background: #135140dc;
+}
+
+.famous-searches-tabcontent {
+  display: none;
+}
+
+.famous-searches-tabcontent.active {
+  display: block;
+}
+
+/* Example Boxes */
+.example-box {
+  background: #f9f9f9;
+  border: 1px solid #e1e1e1;
+  border-radius: 4px;
+  padding: 15px;
+  margin-bottom: 15px;
+}
+
+.example-box h4 {
+  margin: 0 0 10px 0;
+  color: #13513f;
+  font-size: 14px;
+}
+
+.example-box code {
+  background: #2b2b2b;
+  color: #f8f8f2;
+  padding: 8px 12px;
+  border-radius: 3px;
+  display: block;
+  margin: 8px 0;
+  font-family: "Courier New", monospace;
+  font-size: 13px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.example-box p {
+  margin: 8px 0 0 0;
+  color: #666;
+  font-size: 13px;
+}
+
+/* Copy button styles */
+.example-box {
+  position: relative;
+}
+
+.example-box .copy-btn {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: #13513f;
+  color: white;
+  border: none;
+  padding: 4px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.example-box .copy-btn:hover {
+  background: #135140dc;
+}
+
+.example-box .copy-btn.copied {
+  background: #46b450;
+}
+
+#famous-searches-help-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Responsive */
+@media screen and (max-width: 768px) {
+  .famous-searches-modal-content {
+    width: 95%;
+    margin: 10% auto;
+  }
+
+  .famous-searches-tabs {
+    flex-direction: column;
+  }
+
+  .famous-searches-tablink {
+    margin-bottom: 5px;
+    border-radius: 4px;
+  }
+}
