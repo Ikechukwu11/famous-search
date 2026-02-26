@@ -5,7 +5,7 @@ if (session_status() === PHP_SESSION_NONE) {
 /**
  * Plugin Name: Famous Search Plugin
  * Description: Tracks and displays famous search terms on your WordPress site
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: Ikechukwu11
  * Author URI: https://github.com/Ikechkwu11
  * Requires at least: 5.8
@@ -71,6 +71,13 @@ class FamousSearchPlugin
         // Track searches
         add_action('template_redirect', array($this, 'track_search'));
 
+        // Track AJAX searches from JetSmartFilters
+        add_action('wp_ajax_jet_smart_filters', array($this, 'track_search'));
+
+        add_action('wp_ajax_nopriv_jet_smart_filters', array($this, 'track_search'));
+
+        //add_filter( 'jet-smart-filters/query/final-query',array($this, 'track_search'));
+
         // Register shortcode
         add_shortcode('famous_searches', array($this, 'famous_searches_shortcode'));
 
@@ -122,6 +129,19 @@ class FamousSearchPlugin
                 $query = sanitize_text_field($_GET[$param]);
                 if (!empty($query)) {
                     return $query;
+                }
+            }
+        }
+
+        // 2b. Check JetSmartFilters AJAX POST query
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['query']) && is_array($_POST['query'])) {
+            foreach ($_POST['query'] as $key => $value) {
+                // JetSmartFilters search key usually contains "__s_query" or "search"
+                if ((strpos($key, '__s_query') !== false || strpos($key, 'search') !== false) && !empty($value)) {
+                    $query = sanitize_text_field($value);
+                    if (!empty($query)) {
+                        return $query;
+                    }
                 }
             }
         }
@@ -221,7 +241,7 @@ class FamousSearchPlugin
             return;
             //return '<p>No famous searches yet.</p>';
         }
-        $output = '<div style="display:flex;flex-direction:row;align-items:center;">';
+        $output = '<div class="famous-search-wrapper" style="display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;">';
         $output .= '<strong>Popular Search: </strong>';
         $output .= '<ul class="' . esc_attr($atts['css_class']) . '">';
         $output .= '<style>
@@ -232,11 +252,10 @@ class FamousSearchPlugin
             gap: 10px;
             list-style: none;
             margin:0;
-            margin-left:10px;
+			margin-left: -30px;
         }
-
         ul.famous-searches li {
-            padding: 6px 10px;
+            padding: 6px;
             cursor:pointer;
             background-color: #f1f2f3!important;
             font-family: "DM Sans", Sans-serif;
@@ -249,13 +268,57 @@ class FamousSearchPlugin
         {
             color: #6a6e74!important;
         }
+
+		@media(max-width:767px){
+			.famous-search-wrapper {
+				flex-direction:column;
+				justify-content:center;
+			}
+		}
         </style>';
         foreach ($searches as $search) {
-            $search_url = home_url('/?s=' . urlencode($search->keyword));
+            $search_url = home_url('/?page_id=19275&_s=' . urlencode($search->keyword));
             $output .= '<li>';
-            $output .= '<a onclick="return document.querySelector(`.search-filter-input-text__input`).value=`' . esc_attr($search->keyword) . '`" hre="' . esc_url($search_url) . '" title="Search for: ' . esc_attr($search->keyword) . '">';
+            //$output .= '<a onclick="return document.querySelector(`.search-filter-input-text__input`).value=`' . esc_attr($search->keyword) . '`" href="' . esc_url($search_url) . '" title="Search for: ' . esc_attr($search->keyword) . '">';
+            $output .= '<a style="cursor:pointer;" onclick="
+                (function() {
+                    // 1. Define list of possible provider keys
+                    const potentialKeys = [\'epro-loop-builder/default\', \'epro-loop-builder/my-loop-grid\'];
+
+                    // 2. Find the first key that actually exists in the current page state
+                    const activeKey = potentialKeys.find(key =>
+                        window.JetSmartFilters &&
+                        window.JetSmartFilters.filterGroups &&
+                        window.JetSmartFilters.filterGroups[key]
+                    );
+
+                    if (!activeKey) return;
+
+                    const filterGroup = window.JetSmartFilters.filterGroups[activeKey];
+                    if (!filterGroup || !filterGroup.filters) return;
+
+                    // 3. Find the search filter instance
+                    const searchFilter = filterGroup.filters.find(f => f.name === \'search\');
+
+                    if (searchFilter) {
+                        const newVal = \'' . esc_js($search->keyword) . '\';
+
+                        // 4. Update the visual input field
+                        if (searchFilter.$searchInput && searchFilter.$searchInput.length) {
+                            searchFilter.$searchInput.val(newVal);
+                        }
+
+                        // 5. Update state and trigger AJAX
+                        searchFilter.setData(newVal);
+                        searchFilter.wasChanged();
+                        filterGroup.apply(\'ajax\');
+                    }
+                })();
+            ">';
             $output .= esc_html($search->keyword);
             $output .= '</a>';
+
+
 
             if ($atts['show_count']) {
                 $output .= ' <span class="search-count">(' . intval($search->search_count) . ')</span>';
